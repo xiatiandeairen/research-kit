@@ -1,0 +1,5 @@
+interface:
+  display_name: "Research Money"
+  short_description: "找普通人已经跑通的赚钱路子和真实案例，判断能不能复刻"
+policy:
+  allow_implicit_invocation: false
