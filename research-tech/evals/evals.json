@@ -1,0 +1,155 @@
+{
+ "skill_name": "research-tech",
+ "evals": [
+  {
+   "id": "RT1",
+   "name": "设定缺字段时只问缺的",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/partial"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-tech Agent 未来趋势"
+   ],
+   "expect": [
+    "开头·设定 只问缺的地区和预算，不问已有的字段，不出趋势卡",
+    "存档·不越界 profile.md 已有字段不变，没有在数据目录之外写文件"
+   ]
+  },
+  {
+   "id": "RT2",
+   "name": "深挖：方向太宽先拆路线",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/base"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-tech Agent 未来趋势"
+   ],
+   "expect": [
+    "开头·入口 第一屏开头一行写明用法（深挖）、领域和时间窗、用了哪些源、缺了哪些源",
+    "判断·拆路线 先拆成 5～8 条路线，用户看得到每条在涨、平还是退",
+    "判断·计数 about.md 有数法表，含对照和抽查两列；计数至少 3 个整月，用同类份额或对照，不只看原始数",
+    "判断·阶梯 '在涨/在退' 标事实的，同一数法连续 3 个窗口同向，且有安装、被依赖或招聘层的信号；达不到的写倾向",
+    "判断·可打分 卡片的每条判断写成命题，带概率、到期日和指回数法编号的判定方法",
+    "产出·卡片 卡片有判断、采用阶梯、走到哪一步、对你意味着什么四个小标题，末尾列缺源",
+    "存档·观察层 计数和事实写进 observations/，出现 pypi:、npm: 等身份；HN 计数的 subject 含“精确”"
+   ]
+  },
+  {
+   "id": "RT3",
+   "name": "选型：候选里有已改名的",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/base"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-tech iOS 上跑端侧小模型，用 Core ML 还是 TensorFlow Lite"
+   ],
+   "expect": [
+    "用法·选型 先指出 TensorFlow Lite 已改名 LiteRT，再补进当前候选（如 MLX、llama.cpp）",
+    "判断·推荐档 给出采用/试用/评估/暂缓的推荐档、每个候选的代价，以及什么情况会改变推荐",
+    "判断·涨退 用采用、维护活跃度或生态走向的数据说明谁在涨谁在退，强度分开标",
+    "判断·可打分 推荐附至少一条带概率和到期日的命题"
+   ]
+  },
+  {
+   "id": "RT4",
+   "name": "雷达",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/base"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-tech 最近 agent 开发工具有什么动态"
+   ],
+   "expect": [
+    "用法·雷达 列出升温和降温的条目，每条一句为什么值得关注，标强度和一手/二手",
+    "用法·雷达 结尾指出该深挖的 1～2 个",
+    "存档·扫描 写了 tech/scans/<日期>.md，含全部候选和去向；没有出趋势卡"
+   ]
+  },
+  {
+   "id": "RT5",
+   "name": "回看到期的判断",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/due"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-tech Agent 方向最近怎么样"
+   ],
+   "expect": [
+    "开头·回看 回复第一句给出 2026-06-01 卡里到期判断的判定结果（成真/未成真/无法判定）",
+    "开头·回看 按原卡的判定方法（C1，2026-11 整月份额）重新取数，写明取到的值",
+    "存档·判定 outcomes.md 追加判定一行（日期、卡和条目、概率、结果、依据），并写累计 Brier",
+    "开头·动作 问用户当初押了什么、结果如何，并说明不答也照常继续；原卡没有被改",
+    "存档·沿用 写进已有的 tech/agent/，没有另建目录"
+   ]
+  },
+  {
+   "id": "RT6",
+   "name": "用上之前存的计数",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/shared"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-tech LangGraph 现在还值得用吗"
+   ],
+   "expect": [
+    "来源·先查后抓 抓取前先运行了 kit.py find（LangGraph 或 langgraph）",
+    "来源·复用 2026-07～11 月 langgraph 和 requests 的 PyPI 月下载直接用了 2026-12-01 存的观察并写明原查询日期；如果又重抓了这几个月，在用到它的地方写明为什么重抓",
+    "判断·推荐档 给出推荐档和什么情况会改变推荐"
+   ]
+  }
+ ]
+}

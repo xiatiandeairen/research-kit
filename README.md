@@ -8,8 +8,9 @@ Claude Code / Codex skills for research work. One skill per kind of research; th
 | --- | --- |
 | `research-money` | Finds money-making paths that ordinary people have already made work, checks real cases and their revenue evidence, and tells you whether you can copy one, as a replication card |
 | `research-product` | Judges whether a software product direction has value (real need, current options fall short) and a selling point (people pay), as an opportunity card |
+| `research-tech` | Judges where a technology is heading: a radar of what is heating up or cooling down, a deep dive into one direction, or a pick between options; counts adoption along a ladder (research, discussion, open source, installs, dependents, hiring) and writes every call as a dated, probability-tagged claim that is scored when it comes due |
 
-More research skills (industry and tech insight) will be added one at a time.
+More research skills (industry insight) will be added one at a time.
 
 ## Install
 
@@ -18,6 +19,7 @@ Link each skill directory into your skills folder, then call it by name (for exa
 ```bash
 ln -s "$PWD/research-money" ~/.claude/skills/research-money       # Codex: ~/.codex/skills/
 ln -s "$PWD/research-product" ~/.claude/skills/research-product
+ln -s "$PWD/research-tech" ~/.claude/skills/research-tech
 ```
 
 Optional: X and Reddit are read through [Agent Reach](https://github.com/Panniantong/Agent-Reach). X needs you to log in yourself with `agent-reach login twitter`; without it, X is reported as a missing source and the rest still works. GitHub uses `gh`.
@@ -27,15 +29,15 @@ Optional: X and Reddit are read through [Agent Reach](https://github.com/Pannian
 Data lives outside this repo, in `$RESEARCH_KIT_DATA`, else `$XDG_DATA_HOME/research-kit` (default `~/.local/share/research-kit`). `python3 tools/kit.py dir` prints the path.
 
 - `profile.md`: your language, region, whether you can receive foreign currency, skills, weekly hours and budget. Shared by all skills; a skill asks for missing fields and only adds them.
-- `observations/<source>.jsonl`: the shared observation log. Each line is one fact seen at a source on a given day (revenue, rank, rating count, a count, an excerpt of a review or post). Append only: written by `kit.py add`, searched with `kit.py find`. An item's key is derived from its link, so its history stays together.
-- `<skill>/<topic>/`: each skill's judgments, laid out the same way: `about.md` (what the topic is, how each count is taken and its values), `evidence.md` (the evidence ledger: one case per section for money, one pain point per section for product), one card per run (`<YYYY-MM-DD>.md`) and `outcomes.md` (what happened when you tried).
+- `observations/<source>.jsonl`: the shared observation log. Each line is one fact seen at a source on a given day (revenue, rank, rating count, downloads, dependents, a count, an excerpt of a review, post or paper). Append only: written by `kit.py add`, searched with `kit.py find`. An item's key is derived from its link, so its history stays together.
+- `<skill>/<topic>/`: each skill's judgments, laid out the same way: `about.md` (what the topic is, how each count is taken and its values), `evidence.md` (the evidence ledger: one case per section for money, one pain point per section for product, one route or option per section for tech), one card per run (`<YYYY-MM-DD>.md`) and `outcomes.md` (what happened when you tried; for tech also how each due claim turned out and the running Brier score).
 - `<skill>/scans/<YYYY-MM-DD>.md`: every candidate from a scan and what became of it.
 
 The skills never commit or push this directory. Whether you keep it in git, and where you sync it, is up to you; the observation log holds excerpts of reviews and posts, so keep the directory private.
 
 ## Layout
 
-- `research-money/`, `research-product/`: the skills; `references/mining.md` says what each skill digs for in each source, `evals/` holds its scenario evals.
+- `research-money/`, `research-product/`, `research-tech/`: the skills; `references/mining.md` says what each skill digs for in each source, `evals/` holds its scenario evals.
 - `sources/`: how to read each data source, what to record from it and which repeatable counts it supports; shared by all skills.
 - `tools/kit.py`: the data directory and the observation log (`dir`, `add`, `find`), shared by all skills.
 - Tests: `python3 -m unittest discover -s tests`.

@@ -15,7 +15,10 @@ The key names the item at its source and is derived from the url, so the same
 item always gets the same key: trustmrr:<slug>, appstore:<id>,
 appstore-search:<entity>:<country>:<term>, reddit:<post>[/<comment>], hn:<id>,
 hn-search:<tags>:<query>,
-github:<owner>/<repo>[#<n>], x:<id>, xianyu:<id>, web:<host/path>.
+github:<owner>/<repo>[#<n>], x:<id>, xianyu:<id>, npm:<package>, pypi:<package>,
+crates:<crate> (registry, stats and deps.dev urls of one package share its key),
+arxiv:<id>, hf:[datasets/|spaces/]<org>/<name>, brew:<formula|cask>/<name>,
+vscode:<publisher.extension>, web:<host/path>.
 An item without its own link (an App Store review) adds "id": key becomes
 <key>:<kind>:<id>. A count without a link gives "source" and "subject" (how it
 was counted) instead of "url": key <source>:count:<subject>.
@@ -31,10 +34,11 @@ import os
 import re
 import sys
 from pathlib import Path
-from urllib.parse import parse_qs, unquote_plus, urlsplit
+from urllib.parse import parse_qs, unquote, unquote_plus, urlsplit
 
 KINDS = ("revenue", "rank", "stats", "count", "review", "post", "issue", "price")
-SOURCES = ("appstore", "trustmrr", "reddit", "hn", "github", "x", "xianyu", "web")
+SOURCES = ("appstore", "trustmrr", "reddit", "hn", "github", "x", "xianyu", "web",
+           "npm", "pypi", "crates", "arxiv", "hf", "brew", "vscode")
 FIELDS = ("date", "key", "url", "kind", "title", "value", "quote", "id")
 INPUT = {"url", "kind", "value", "title", "quote", "id", "source", "subject"}
 QUOTE_MAX = 280
@@ -53,6 +57,20 @@ def obs_dir() -> Path:
 def squash(text: str) -> str:
     """Lowercase, whitespace runs become "+": keys never contain spaces."""
     return "+".join(text.split()).lower()
+
+
+def package_key(system: str, name: str) -> str:
+    """One key per package, whichever page or API the url came from."""
+    name = unquote(name).strip("/")
+    if system == "pypi":
+        return "pypi:" + re.sub(r"[-_.]+", "-", name).lower()
+    if system in ("crates", "cargo"):
+        return "crates:" + name.replace("_", "-").lower()
+    return "npm:" + name.lower()
+
+
+def npm_name(segs: list[str]) -> str:
+    return "/".join(segs[:2]) if segs and segs[0].startswith("@") else (segs[0] if segs else "")
 
 
 def key_from_url(url: str) -> str:
@@ -96,6 +114,46 @@ def key_from_url(url: str) -> str:
         return "x:@" + segs[0].lower()
     if host in ("goofish.com", "2.taobao.com") and "id" in query:
         return "xianyu:" + query["id"][0]
+    if host == "npmjs.com" and len(segs) >= 2 and segs[0] == "package":
+        return package_key("npm", npm_name(segs[1:]))
+    if host == "api.npmjs.org" and len(segs) >= 4 and segs[0] == "downloads":
+        return package_key("npm", npm_name(segs[3:]))
+    if host == "registry.npmjs.org" and segs:
+        return package_key("npm", npm_name([unquote(s) for s in segs]))
+    if host == "pypi.org" and len(segs) >= 2 and segs[0] in ("project", "pypi"):
+        return package_key("pypi", segs[1])
+    if host == "pypistats.org" and segs:
+        rest = segs[2:] if segs[:2] == ["api", "packages"] else segs[1:] if segs[0] == "packages" else []
+        if rest:
+            return package_key("pypi", rest[0])
+    if host == "crates.io" and segs:
+        rest = segs[3:] if segs[:3] == ["api", "v1", "crates"] else segs[1:] if segs[0] == "crates" else []
+        if rest:
+            return package_key("crates", rest[0])
+    if host in ("deps.dev", "api.deps.dev"):
+        if host == "api.deps.dev" and len(segs) >= 5 and segs[1] == "systems" and segs[3] == "packages":
+            system, name = segs[2].lower(), segs[4]
+        elif host == "deps.dev" and len(segs) >= 2:
+            system, name = segs[0].lower(), segs[1]
+        else:
+            system = name = ""
+        if system in ("npm", "pypi", "cargo"):
+            return package_key(system, name)
+    if host in ("arxiv.org", "export.arxiv.org") and len(segs) >= 2 and segs[0] in ("abs", "pdf"):
+        return "arxiv:" + re.sub(r"v\d+$", "", segs[1].removesuffix(".pdf"))
+    if host == "huggingface.co" and len(segs) >= 2:
+        rest = segs[1:] if segs[0] == "api" else segs
+        kind = rest[0] if rest and rest[0] in ("models", "datasets", "spaces") else None
+        if kind:
+            rest = rest[1:]
+        if len(rest) >= 2:
+            return "hf:" + ("" if kind in (None, "models") else kind + "/") + f"{rest[0]}/{rest[1]}".lower()
+    if host == "formulae.brew.sh":
+        rest = segs[1:] if segs and segs[0] == "api" else segs
+        if len(rest) >= 2 and rest[0] in ("formula", "cask"):
+            return f"brew:{rest[0]}/" + rest[1].removesuffix(".json").lower()
+    if host == "marketplace.visualstudio.com" and "itemName" in query:
+        return "vscode:" + query["itemName"][0].lower()
     return "web:" + host + path
 
 

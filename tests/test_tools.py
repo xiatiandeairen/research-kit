@@ -43,7 +43,7 @@ class DataDir(unittest.TestCase):
             self.assertIn("usage", r.stderr.lower())
 
 
-class Observations(unittest.TestCase):
+class ObservationCase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.env = {"RESEARCH_KIT_DATA": self.tmp.name}
@@ -63,6 +63,8 @@ class Observations(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout.split()[0]
 
+
+class Observations(ObservationCase):
     def test_key_is_derived_from_each_source_url(self):
         cases = {
             "https://trustmrr.com/startup/pokey": "trustmrr:pokey",
@@ -145,6 +147,57 @@ class Observations(unittest.TestCase):
                 self.assertEqual(r.returncode, 1)
                 self.assertIn("第 2 行", r.stderr)
                 self.assertFalse(self.obs.exists() and any(self.obs.iterdir()))
+
+
+class TechSources(ObservationCase):
+    """Package registries, papers, models and installs: the sources research-tech counts."""
+
+    def test_key_is_derived_from_each_tech_source_url(self):
+        cases = {
+            "https://www.npmjs.com/package/@modelcontextprotocol/sdk": "npm:@modelcontextprotocol/sdk",
+            "https://api.npmjs.org/downloads/range/2026-11-01:2026-11-30/@modelcontextprotocol/sdk": "npm:@modelcontextprotocol/sdk",
+            "https://api.npmjs.org/downloads/point/last-week/react": "npm:react",
+            "https://pypi.org/project/LangGraph/": "pypi:langgraph",
+            "https://pypistats.org/api/packages/llama-index/overall?mirrors=false": "pypi:llama-index",
+            "https://crates.io/crates/rmcp": "crates:rmcp",
+            "https://crates.io/api/v1/crates/rmcp/downloads": "crates:rmcp",
+            "https://arxiv.org/abs/2512.01234": "arxiv:2512.01234",
+            "https://huggingface.co/Qwen/Qwen4-35B-A3B": "hf:qwen/qwen4-35b-a3b",
+            "https://huggingface.co/api/models/Qwen/Qwen4-35B-A3B": "hf:qwen/qwen4-35b-a3b",
+            "https://huggingface.co/datasets/org/set": "hf:datasets/org/set",
+            "https://formulae.brew.sh/formula/llama.cpp": "brew:formula/llama.cpp",
+            "https://formulae.brew.sh/api/cask/claude-code.json": "brew:cask/claude-code",
+            "https://marketplace.visualstudio.com/items?itemName=saoudrizwan.claude-dev": "vscode:saoudrizwan.claude-dev",
+        }
+        for url, key in cases.items():
+            with self.subTest(url=url):
+                self.assertEqual(self.key_of(url=url), key)
+
+    def test_one_package_has_one_key_across_registry_stats_and_deps_dev(self):
+        same = {
+            "npm:@modelcontextprotocol/sdk": [
+                "https://www.npmjs.com/package/@modelcontextprotocol/sdk",
+                "https://deps.dev/npm/%40modelcontextprotocol%2Fsdk",
+                "https://api.deps.dev/v3alpha/systems/npm/packages/%40modelcontextprotocol%2Fsdk/versions/1.32.2:dependents",
+            ],
+            "pypi:llama-index": [
+                "https://pypi.org/project/llama_index/",
+                "https://pypistats.org/packages/Llama.Index",
+                "https://deps.dev/pypi/llama-index",
+            ],
+            "crates:tree-sitter": ["https://crates.io/crates/tree_sitter", "https://deps.dev/cargo/tree-sitter"],
+            "arxiv:2512.01234": ["https://arxiv.org/abs/2512.01234v2", "https://arxiv.org/pdf/2512.01234v1"],
+        }
+        for key, urls in same.items():
+            with self.subTest(key=key):
+                self.assertEqual({self.key_of(url=u) for u in urls}, {key})
+
+    def test_counts_without_url_accept_tech_sources(self):
+        for source in ("npm", "pypi", "crates", "arxiv", "hf", "brew", "vscode"):
+            with self.subTest(source=source):
+                self.assertEqual(self.key_of(kind="count", source=source, subject="x 月度", value="1"), f"{source}:count:x+月度")
+        r = self.add({"kind": "count", "source": "nosuch", "subject": "x", "value": "1"})
+        self.assertEqual(r.returncode, 1)
 
 
 if __name__ == "__main__":
