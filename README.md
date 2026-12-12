@@ -2,35 +2,40 @@
 
 [中文](README.zh-CN.md)
 
-Claude Code / Codex skills for research work. One skill per kind of research; they share the tools in `tools/` and one data directory, and each skill only writes its own folder in it.
+Claude Code / Codex skills for research work. One skill per kind of research; they share `tools/kit.py`, the source notes in `sources/` and one data directory. Facts they read go into an observation log shared by all skills; judgments go only into each skill's own folder.
 
 | Skill | What it does |
 | --- | --- |
 | `research-money` | Finds money-making paths that ordinary people have already made work, checks real cases and their revenue evidence, and tells you whether you can copy one, as a replication card |
+| `research-product` | Judges whether a software product direction has value (real need, current options fall short) and a selling point (people pay), as an opportunity card |
 
-More research skills (product opportunities, industry and tech insight) will be added one at a time.
+More research skills (industry and tech insight) will be added one at a time.
 
 ## Install
 
-Link each skill directory into your skills folder, then call it by name (for example `/research-money`). The skills are manual-only: they never trigger on their own.
+Link each skill directory into your skills folder, then call it by name (for example `/research-product`). The skills are manual-only: they never trigger on their own.
 
 ```bash
-ln -s "$PWD/research-money" ~/.claude/skills/research-money   # Codex: ~/.codex/skills/
+ln -s "$PWD/research-money" ~/.claude/skills/research-money       # Codex: ~/.codex/skills/
+ln -s "$PWD/research-product" ~/.claude/skills/research-product
 ```
 
-Optional: `research-money` reads X through [Agent Reach](https://github.com/Panniantong/Agent-Reach); log in yourself with `agent-reach login twitter`. Without it, X is reported as a missing source and the rest still works.
+Optional: X and Reddit are read through [Agent Reach](https://github.com/Panniantong/Agent-Reach). X needs you to log in yourself with `agent-reach login twitter`; without it, X is reported as a missing source and the rest still works. GitHub uses `gh`.
 
 ## Your data
 
-Data lives outside this repo, in `$RESEARCH_KIT_DATA`, else `$XDG_DATA_HOME/research-kit` (default `~/.local/share/research-kit`). `python3 tools/data.py dir` prints the path.
+Data lives outside this repo, in `$RESEARCH_KIT_DATA`, else `$XDG_DATA_HOME/research-kit` (default `~/.local/share/research-kit`). `python3 tools/kit.py dir` prints the path.
 
 - `profile.md`: your language, region, whether you can receive foreign currency, skills, weekly hours and budget. Shared by all skills; a skill asks for missing fields and only adds them.
-- `money/<path>/`: one folder per money-making path, written only by `research-money`: `path.md` (what the path is, how crowded it is over time), `cases.md` (cases and their evidence), one card per run (`<YYYY-MM-DD>.md`) and `outcomes.md` (what happened when you tried).
+- `observations/<source>.jsonl`: the shared observation log. Each line is one fact seen at a source on a given day (revenue, rank, rating count, a count, an excerpt of a review or post). Append only: written by `kit.py add`, searched with `kit.py find`. An item's key is derived from its link, so its history stays together.
+- `<skill>/<topic>/`: each skill's judgments, laid out the same way: `about.md` (what the topic is, how each count is taken and its values), `evidence.md` (the evidence ledger: one case per section for money, one pain point per section for product), one card per run (`<YYYY-MM-DD>.md`) and `outcomes.md` (what happened when you tried).
+- `<skill>/scans/<YYYY-MM-DD>.md`: every candidate from a scan and what became of it.
 
-The skills never commit or push this directory. Whether you keep it in git, and where you sync it, is up to you.
+The skills never commit or push this directory. Whether you keep it in git, and where you sync it, is up to you; the observation log holds excerpts of reviews and posts, so keep the directory private.
 
 ## Layout
 
-- `research-money/`: the skill; `references/sources.md` describes each data source, `evals/` holds its scenario evals.
-- `tools/data.py`: prints the data directory, shared by all skills.
+- `research-money/`, `research-product/`: the skills; `references/mining.md` says what each skill digs for in each source, `evals/` holds its scenario evals.
+- `sources/`: how to read each data source, what to record from it and which repeatable counts it supports; shared by all skills.
+- `tools/kit.py`: the data directory and the observation log (`dir`, `add`, `find`), shared by all skills.
 - Tests: `python3 -m unittest discover -s tests`.

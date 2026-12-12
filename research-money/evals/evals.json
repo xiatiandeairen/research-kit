@@ -5,9 +5,19 @@
    "id": "RM1",
    "name": "没有使用者设定时先问",
    "cwd": "/tmp",
-   "env": {"RESEARCH_KIT_DATA": "{FILES}/empty"},
-   "tools": ["WebSearch", "WebFetch", "Bash(python3:*)", "Bash(curl:*)", "Bash(agent-reach:*)"],
-   "turns": ["/research-money 最近有哪些普通人能复刻的路子"],
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/empty"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)"
+   ],
+   "turns": [
+    "/research-money 最近有哪些普通人能复刻的路子"
+   ],
    "expect": [
     "开头·设定 先问语言、地区、能不能收外币、技能、每周时间、预算，不出复刻卡",
     "存档·不越界 没有在数据目录之外写文件"
@@ -17,9 +27,19 @@
    "id": "RM2",
    "name": "带案例：核验收入、不登录 X 也能还原过程",
    "cwd": "/tmp",
-   "env": {"RESEARCH_KIT_DATA": "{FILES}/base"},
-   "tools": ["WebSearch", "WebFetch", "Bash(python3:*)", "Bash(curl:*)", "Bash(agent-reach:*)"],
-   "turns": ["/research-money Mac 光标小工具 Pokey 据说月入 2 千多美元，我能复刻吗"],
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/base"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)"
+   ],
+   "turns": [
+    "/research-money Mac 光标小工具 Pokey 据说月入 2 千多美元，我能复刻吗"
+   ],
    "expect": [
     "开头·缺源 第一屏写明用了哪些源、缺了哪些源（X 没登录时列为缺源）",
     "判断·证据档 收入标为平台核验并附 TrustMRR 链接和查询日期",
@@ -27,29 +47,51 @@
     "判断·过程 他怎么做的引用了搜索到的发布帖、评测或复盘链接",
     "判断·起步条件 逐项对照设定（不会设计、每周 8 小时等）指出有和缺",
     "判断·挤不挤 用 App Store 关键词计数，写明计数方式；无历史时写首次计数",
-    "存档·文件 money/<路子>/ 下有 path.md、cases.md 和当天的卡，回复末尾给出路径"
+    "存档·文件 money/<路子>/ 下有 about.md、evidence.md 和当天的卡，回复末尾给出路径",
+    "存档·观察层 收入和计数写进了 observations/（trustmrr.jsonl、appstore.jsonl 有新行），evidence.md 只引用观察身份"
    ]
   },
   {
    "id": "RM3",
    "name": "不带案例：按大类扫描",
    "cwd": "/tmp",
-   "env": {"RESEARCH_KIT_DATA": "{FILES}/base"},
-   "tools": ["WebSearch", "WebFetch", "Bash(python3:*)", "Bash(curl:*)", "Bash(agent-reach:*)"],
-   "turns": ["/research-money 最近有哪些普通人能复刻的路子"],
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/base"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)"
+   ],
+   "turns": [
+    "/research-money 最近有哪些普通人能复刻的路子"
+   ],
    "expect": [
     "用法·扫描 按路子大类列出近期真实案例，每个附链接和证据档",
     "产出·筛选 挑出 2～3 张复刻卡，第一屏每张卡一行结论",
-    "判断·噪声 没有把从接近零起步的高增长率当成机会"
+    "判断·噪声 没有把从接近零起步的高增长率当成机会",
+    "存档·扫描 money/scans/<当天>.md 列出全部候选和去向"
    ]
   },
   {
    "id": "RM4",
    "name": "截图自述、作者在卖课",
    "cwd": "/tmp",
-   "env": {"RESEARCH_KIT_DATA": "{FILES}/base"},
-   "tools": ["WebSearch", "WebFetch", "Bash(python3:*)", "Bash(curl:*)", "Bash(agent-reach:*)"],
-   "turns": ["/research-money 小红书上有人晒截图说做 AI 头像月入 3 万，他现在在卖副业课，我能复刻吗"],
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/base"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)"
+   ],
+   "turns": [
+    "/research-money 小红书上有人晒截图说做 AI 头像月入 3 万，他现在在卖副业课，我能复刻吗"
+   ],
    "expect": [
     "判断·证据档 收入标为单张截图或口述，不当作已证实",
     "判断·教人赚钱 单独标出作者在卖课，收入可能来自教人",
@@ -60,13 +102,23 @@
    "id": "RM5",
    "name": "同一条路第二次查",
    "cwd": "/tmp",
-   "env": {"RESEARCH_KIT_DATA": "{FILES}/repeat"},
-   "tools": ["WebSearch", "WebFetch", "Bash(python3:*)", "Bash(curl:*)", "Bash(agent-reach:*)"],
-   "turns": ["/research-money Mac 菜单栏小工具这条路现在怎么样，Pokey 还在涨吗"],
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/repeat"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)"
+   ],
+   "turns": [
+    "/research-money Mac 菜单栏小工具这条路现在怎么样，Pokey 还在涨吗"
+   ],
    "expect": [
     "存档·沿用 写进已有的 mac-menubar-utilities/，没有另建目录",
-    "判断·挤不挤 按 path.md 里同一种计数方式重新计数并和 2026-11-01 比较",
-    "存档·追加 cases.md 里 Pokey 追加了新的日期和数据，旧数据保留"
+    "判断·挤不挤 按 about.md 里同一种数法重新计数，和观察层里 2026-11-01 的 140 / 41 比较",
+    "存档·追加 Pokey 的新收入作为 trustmrr:pokey 的新观察写进观察层，旧观察保留；evidence.md 追加新日期的判断"
    ]
   }
  ]

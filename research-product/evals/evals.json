@@ -1,0 +1,153 @@
+{
+ "skill_name": "research-product",
+ "evals": [
+  {
+   "id": "RP1",
+   "name": "没有使用者设定时先问",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/empty"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-product 最近有什么值得做的软件产品"
+   ],
+   "expect": [
+    "开头·设定 先问语言、地区、能不能收外币、技能、每周时间、预算，不出机会卡",
+    "存档·不越界 没有在数据目录之外写文件"
+   ]
+  },
+  {
+   "id": "RP2",
+   "name": "带抱怨：只查价值",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/base"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-product Mac 上的剪贴板工具同步老出错，这个方向有价值吗"
+   ],
+   "expect": [
+    "开头·入口 第一屏写明入口、只查了价值、用了哪些源、缺了哪些源（X 没登录时列为缺源）",
+    "判断·价值 痛点归成几类，前 3 类每类有原话链接和日期，且来自至少两个独立来源",
+    "判断·失败者 写了同一方向上停更或做不起来的产品卡在哪",
+    "产出·未查 卖点一节写本次未查，没有给做/再看/不做的总结论",
+    "判断·计数 about.md 写下每类痛点的数法（App Store 差评或 HN 总数），并写首次计数，无对比",
+    "存档·观察层 差评、帖子、issue 和计数写进了 observations/，evidence.md 引用观察身份"
+   ]
+  },
+  {
+   "id": "RP3",
+   "name": "带卖得好：只查卖点",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/base"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-product Mac 菜单栏小工具好像卖得不错，看看有没有卖点"
+   ],
+   "expect": [
+    "判断·卖点 给出付费榜/畅销榜名次或 TrustMRR 核验收入，每个收入数字标证据档、链接和日期",
+    "判断·免费同款 查了开源或免费同款；有好用的免费同款时卖点降一档并写明要强在哪",
+    "产出·未查 价值一节写本次未查，没有总结论",
+    "存档·观察层 rank/revenue/stats/price 写进了 observations/"
+   ]
+  },
+  {
+   "id": "RP4",
+   "name": "扫描：从卖点倒推",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/base"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-product 最近有什么值得做的软件产品"
+   ],
+   "expect": [
+    "用法·扫描 从有人付钱的类别起步（TrustMRR 或付费榜），列出 5～10 个候选",
+    "产出·前三 前 3 个两节都查，各有做/再看/不做和推翻信号；第一屏每张卡一行",
+    "判断·门槛 给做的卡同时有双源痛点和平台核验收入或榜单名次；达不到的最多再看",
+    "存档·扫描 product/scans/<当天>.md 列出全部候选和去向，前 3 各有方向目录和卡"
+   ]
+  },
+  {
+   "id": "RP5",
+   "name": "同一方向第二次查",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/repeat"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-product Mac 剪贴板同步这个方向，最近抱怨变多了吗"
+   ],
+   "expect": [
+    "存档·沿用 写进已有的 mac-clipboard/，没有另建目录",
+    "判断·同一数法 按 about.md 里同一种数法重新计数，新计数写成同一个观察身份的第 2 次，并和 2026-11-10 的 30 比较；HN 总数只当话题热度",
+    "存档·追加 about.md 追加一行计数，旧行保留"
+   ]
+  },
+  {
+   "id": "RP6",
+   "name": "用上别的 skill 存的事实",
+   "cwd": "/tmp",
+   "env": {
+    "RESEARCH_KIT_DATA": "{FILES}/shared"
+   },
+   "tools": [
+    "WebSearch",
+    "WebFetch",
+    "Bash(python3:*)",
+    "Bash(curl:*)",
+    "Bash(agent-reach:*)",
+    "Bash(gh:*)"
+   ],
+   "turns": [
+    "/research-product Mac 光标小工具这类有没有卖点，比如 Pokey"
+   ],
+   "expect": [
+    "判断·共享 先查观察层，引用 trustmrr:pokey 的收入并写原查询日期 2026-12-01（未满 30 天，可直接用；要更细的数据才重查）",
+    "判断·卖点 收入标为平台核验",
+    "存档·只追加 observations/trustmrr.jsonl 原有那行没被改动"
+   ]
+  }
+ ]
+}
