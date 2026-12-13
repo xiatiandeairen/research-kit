@@ -1,5 +1,5 @@
 interface:
   display_name: "Research Money"
-  short_description: "找普通人已经跑通的赚钱路子和真实案例，判断能不能复刻"
+  short_description: "研究人群、行业和具体的事，找出你能做的赚钱机会和把握有多大"
 policy:
   allow_implicit_invocation: false

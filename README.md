@@ -6,7 +6,7 @@ Claude Code / Codex skills for research work. One skill per kind of research; th
 
 | Skill | What it does |
 | --- | --- |
-| `research-money` | Finds money-making paths that ordinary people have already made work, checks real cases and their revenue evidence, and tells you whether you can copy one, as a replication card |
+| `research-money` | Works like a market researcher on a group of people, an industry or a specific activity: who pays, who already serves them, whether you could, and how sure each call is; once you pick a path, checks real cases and their revenue evidence and writes a replication card |
 | `research-product` | Judges whether a software product direction has value (real need, current options fall short) and a selling point (people pay), as an opportunity card |
 | `research-tech` | Judges where a technology is heading: a radar of what is heating up or cooling down, a deep dive into one direction, or a pick between options; counts adoption along a ladder (research, discussion, open source, installs, dependents, hiring) and writes every call as a dated, probability-tagged claim that is scored when it comes due |
 
@@ -28,7 +28,8 @@ Optional: X and Reddit are read through [Agent Reach](https://github.com/Pannian
 
 Data lives outside this repo, in `$RESEARCH_KIT_DATA`, else `$XDG_DATA_HOME/research-kit` (default `~/.local/share/research-kit`). `python3 tools/kit.py dir` prints the path.
 
-- `profile.md`: your language, region, whether you can receive foreign currency, skills, weekly hours and budget. Shared by all skills; a skill asks for missing fields and only adds them.
+- `profile.md`: your language, region, whether you can receive foreign currency, skills, weekly hours and budget. Shared by all skills; a skill asks for missing fields and only adds them; preferences `research-money` notices are written only after you agree.
+- `sources.md`: what this machine has learned about getting data (which entry points fail, how a source is biased, when it was tested); currently read and written by `research-money`.
 - `observations/<source>.jsonl`: the shared observation log. Each line is one fact seen at a source on a given day (revenue, rank, rating count, downloads, dependents, a count, an excerpt of a review, post or paper). Append only: written by `kit.py add`, searched with `kit.py find`. An item's key is derived from its link, so its history stays together.
 - `<skill>/<topic>/`: each skill's judgments, laid out the same way: `about.md` (what the topic is, how each count is taken and its values), `evidence.md` (the evidence ledger: one case per section for money, one pain point per section for product, one route or option per section for tech), one card per run (`<YYYY-MM-DD>.md`) and `outcomes.md` (what happened when you tried; for tech also how each due claim turned out and the running Brier score).
 - `<skill>/scans/<YYYY-MM-DD>.md`: every candidate from a scan and what became of it.
