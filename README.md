@@ -35,7 +35,7 @@ Xiaohongshu and Reddit do not allow programs, Xianyu search needs a login, and D
 Lives in `$RESEARCH_KIT_DATA`, else `$XDG_DATA_HOME/research-kit` (default `~/.local/share/research-kit`). Pages it has read are cached in `$RESEARCH_KIT_CACHE` (default `~/.cache/research-kit`); deleting the cache loses nothing.
 
 - `profile.md`: your situation and preferences, shared by all skills. It updates facts that changed and tells you; new preferences are written only after you agree.
-- `topics.jsonl`: per topic, the verdict that counts now, the next step, when to ask how it went, and what happened when you tried. Append only; old verdicts stay as history.
+- `topics.jsonl`: per topic, the verdict that counts now, the next step, when to ask how it went, and what happened when you tried. Due reminders show up only the next time you use `research-money`; nothing runs in the background. Append only; old verdicts stay as history.
 - `money/<topic>/<date>.md`: the full answer, plus the evidence and candidates left out of it.
 - `observations/`: facts with source and date, marked whether the quote was checked against the page.
 - `clips/`, `clips.jsonl`: screenshots and text you brought back.

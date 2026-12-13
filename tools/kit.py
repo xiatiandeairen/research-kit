@@ -8,8 +8,8 @@
                                  cache). --find: only lines around these words. --max: characters
                                  per page (5000). --links: also list links. --again: skip the cache
                                  and retry sites that refused
-  kit.py check FILE              open every link in an answer and say which numbers beside it are
-                                 not on that page
+  kit.py check FILE              open every link in an answer and show where the numbers beside it
+                                 stand on that page, or that they are not there
   kit.py appstore search TERM [--country cn] [--mac] [--limit 15]
   kit.py appstore lookup ID ... [--country cn] [--max 600]
   kit.py appstore reviews ID [--country cn] [--pages 2] [--stars 2]
@@ -417,12 +417,15 @@ def cmd_check(args) -> int:
         if not isinstance(page, dict):
             print(f"打不开  {url}  {page}")
             continue
-        text = re.sub(r"(?<=\d),(?=\d)", "", page["title"] + "\n" + page["text"]).lower()
-        missing = [shown for shown, ways in claims[url] if not any(re.search(rf"(?<![\d.]){re.escape(w)}(?!\d)", text) for w in ways)]
         if page.get("note"):
             print(f"正文空  {url}")
-        else:
-            print(("没看到  " if missing else "对得上  " if claims[url] else "没数字  ") + url + (f"  这页没有：{'、'.join(dict.fromkeys(missing))}" if missing else ""))
+            continue
+        # Finding the number does not prove the sentence: print its surroundings for the reader to judge.
+        text = re.sub(r"(?<=\d),(?=\d)", "", " ".join((page["title"] + "\n" + page["text"]).split()))
+        found = {shown: next((m for w in ways if (m := re.search(rf"(?<![\d.]){re.escape(w)}(?!\d)", text))), None) for shown, ways in claims[url]}
+        print(("有缺的  " if not all(found.values()) else "数字在  " if found else "没数字  ") + url)
+        for shown, m in found.items():
+            print(f"    {shown}：" + (f"…{text[max(0, m.start() - 45):m.end() + 45]}…" if m else "这页没有"))
     return 0
 
 
@@ -511,11 +514,13 @@ def topics() -> dict[str, list[dict]]:
 
 
 def current(history: list[dict]) -> dict:
-    """Latest value of each field: an outcome does not erase the verdict it belongs to."""
+    """Latest value of each field. An outcome answers the check date before it; a later date asks again."""
     now: dict = {}
     for row in history:
         if row.get("verdict"):
             now = {}
+        if row.get("outcome"):
+            now.pop("check", None)
         now.update({k: v for k, v in row.items() if v})
     return now
 
@@ -528,13 +533,16 @@ def topic_line(name: str, history: list[dict]) -> str:
     now = current(history)
     if not now:
         newest = max(topic_files(name), key=lambda p: p.name if p.name[:2] == "20" else "", default=None)
-        return f"- {name}：只有旧文件，没记当前判断" + (f"，最近一份 {newest}" if newest else "")
+        if not newest:
+            return f"- {name}：只有旧文件，没记当前判断"
+        title = next((x.lstrip("# ").strip() for x in newest.read_text(encoding="utf-8").splitlines() if x.strip()), "")
+        return f"- {name}：没记当前判断，旧文件 {newest.relative_to(data_dir())}「{title[:60]}」"
     parts = [f"- {name}（{now['date']}）：{now.get('verdict', '没写判断')}"]
     if now.get("next"):
         parts.append(f"  下一步：{now['next']}")
     if now.get("outcome"):
         parts.append(f"  动手结果：{now['outcome']}")
-    elif now.get("check"):
+    if now.get("check"):
         parts.append(f"  {now['check']} 复查" + ("，到期了" if now["check"] <= today() else ""))
     return "\n".join(parts)
 
@@ -578,7 +586,7 @@ def cmd_brief(args) -> int:
     print(f"数据目录：{data_dir()}\n")
     print("## 这个人\n" + (profile.read_text(encoding="utf-8").strip() if profile.is_file() else "还没有 profile.md"))
     known = topics()
-    due = [n for n, h in known.items() if (c := current(h)).get("check", "9") <= today() and not c.get("outcome")]
+    due = [n for n, h in known.items() if (c := current(h)).get("check", "9") <= today()]
     if due:
         print("\n## 到期该问结果的\n" + "\n".join(topic_line(n, known[n]) for n in due))
     rest = [n for n in known if n not in due]

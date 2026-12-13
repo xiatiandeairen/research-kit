@@ -35,7 +35,7 @@ ln -s "$PWD/research-tech" ~/.claude/skills/research-tech
 放在 `$RESEARCH_KIT_DATA`，没设时用 `$XDG_DATA_HOME/research-kit`（默认 `~/.local/share/research-kit`）。读过的网页缓存在 `$RESEARCH_KIT_CACHE`（默认 `~/.cache/research-kit`），删掉不影响数据。
 
 - `profile.md`：你的情况和偏好，所有 skill 共用。情况变了会更新并告诉你，新偏好要你点头才写。
-- `topics.jsonl`：每个主题现在算数的判断、下一步、哪天回来问结果、你动手后的结果。只追加，旧判断留作历史。
+- `topics.jsonl`：每个主题现在算数的判断、下一步、哪天回来问结果、你动手后的结果。到期提醒只在你下次用 `research-money` 时出现，没有后台通知。只追加，旧判断留作历史。
 - `money/<主题>/<日期>.md`：给你看的全文，加上没放进去的证据和候选。
 - `observations/`：读到的事实，每条有出处和日期，注明引文有没有和原文核对过。
 - `clips/`、`clips.jsonl`：你带回来的截图和文字。

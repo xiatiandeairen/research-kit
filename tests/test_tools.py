@@ -253,6 +253,8 @@ class Site(BaseHTTPRequestHandler):
             return self.reply(302, "", Location="/private/secret")
         if parts.path == "/denied":
             return self.reply(403, "no")
+        if parts.path == "/busy":
+            return self.reply(429, "later")
         return self.reply(404, "gone")
 
 
@@ -320,11 +322,16 @@ class Reading(WebCase):
         hole.listen(5)
         self.addCleanup(hole.close)
         dead = f"http://127.0.0.1:{hole.getsockname()[1]}"
-        start = time.time()
+        start = time.monotonic()
         out = self.kit("read", dead + "/a", dead + "/b", dead + "/c", self.base + "/price").stdout
-        self.assertLess(time.time() - start, 18)
-        self.assertIn("没再等", out)
+        self.assertLess(time.monotonic() - start, 18)
+        self.assertIn("没再读", out)
         self.assertIn("300", out)
+
+    def test_too_many_requests_is_not_a_refusal(self):
+        self.assertIn("429", self.kit("read", self.base + "/busy").stdout)
+        self.assertEqual(self.kit("read", self.base + "/price").returncode, 0)
+        self.assertNotIn("不让读的网站", self.kit("brief").stdout)
 
     def test_one_refused_page_does_not_close_a_site_that_answers(self):
         self.kit("read", self.base + "/price")
@@ -354,8 +361,9 @@ class Check(WebCase):
         answer.write_text(f"每月 [300 元]({self.base}/price)，12 月 13 日查。\n| 别家 [0.03 万元]({self.base}/price?b) | 99 篇 |\n"
                           f"另一家 [450 元]({self.base}/price?c)。打不开的 [20 元]({self.base}/private/x)\n")
         rows = self.kit("check", str(answer)).stdout.splitlines()
-        self.assertEqual([r.split()[0] for r in rows], ["对得上", "对得上", "没看到", "打不开"])
-        self.assertIn("450", rows[2])
+        self.assertEqual([r.strip().split("：")[0].split()[0] for r in rows], ["数字在", "300", "数字在", "0.03", "有缺的", "450", "打不开"])
+        self.assertIn("300", rows[3])
+        self.assertIn("这页没有", rows[5])
         self.assertEqual(self.kit("check", "/no/file").returncode, 1)
 
 
@@ -428,6 +436,10 @@ class Topics(WebCase):
         now = self.kit("brief").stdout
         self.assertNotIn("到期", now)
         self.assertIn("动手结果：5 家都没回", now)
+        self.kit("topic", "uae-chinese", "--check", "2026-01-06")
+        now = self.kit("brief").stdout
+        self.assertIn("到期了", now)
+        self.assertIn("动手结果：5 家都没回", now)
         self.kit("topic", "uae-chinese", "--verdict", "不做 A")
         now = self.kit("topic").stdout
         self.assertIn("不做 A", now)
@@ -438,10 +450,10 @@ class Topics(WebCase):
     def test_folders_without_a_verdict_are_listed(self):
         for sub in ("money/old-path", "product/clipboard", "money/scans"):
             (Path(self.tmp.name) / sub).mkdir(parents=True)
-        (Path(self.tmp.name) / "money/old-path/2026-12-01.md").write_text("x")
+        (Path(self.tmp.name) / "money/old-path/2026-12-01.md").write_text("# 旧题目\n正文")
         out = self.kit("topic").stdout
-        self.assertIn("old-path：只有旧文件", out)
-        self.assertIn("2026-12-01.md", out)
+        self.assertIn("old-path：没记当前判断", out)
+        self.assertIn("money/old-path/2026-12-01.md「旧题目」", out)
         self.assertIn("clipboard", out)
         self.assertNotIn("scans", out)
 

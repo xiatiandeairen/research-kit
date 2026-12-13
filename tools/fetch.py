@@ -46,7 +46,7 @@ class Failed(Exception):
 
 
 class Silent(Failed):
-    """The server did not answer in time: its other pages are not worth waiting for in this call."""
+    """The server is slow or says to slow down: leave its other pages for a later call."""
 
 
 def cache_dir() -> Path:
@@ -331,8 +331,10 @@ def read_page(url: str, fresh: bool = False) -> dict:
         break
     else:
         raise Failed("跳转次数太多")
-    if status in (401, 403, 407, 429, 451):
+    if status in (401, 403, 407, 451):
         raise Blocked(f"HTTP {status}")
+    if status == 429:
+        raise Silent("网站说请求太多（HTTP 429），隔几分钟再试")
     if status >= 400:
         raise Failed(f"HTTP {status}")
     if re.search(r"/(login|signin|sign_in|passport)\b", urlsplit(target).path) and target != start:
@@ -359,7 +361,7 @@ def read_many(urls: list[str], fresh: bool = False) -> list[tuple[str, dict | Ex
         for i, u in enumerate(group):
             before = done[group[i - 1]] if i else None
             if isinstance(before, Silent):
-                done[u] = Silent("同一个网站刚才没回应，这次没再等")
+                done[u] = Silent("同一个网站刚才没回应或说请求太多，这次没再读")
                 continue
             if i and not isinstance(before, Blocked):
                 time.sleep(float(os.environ.get("RESEARCH_KIT_PAUSE", "1")))
