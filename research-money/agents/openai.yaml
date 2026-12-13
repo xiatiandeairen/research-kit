@@ -1,5 +1,5 @@
 interface:
   display_name: "Research Money"
-  short_description: "研究人群、行业和具体的事，找出你能做的赚钱机会和把握有多大"
+  short_description: "任何市场和赚钱问题：查谁在付钱，给一条明天就能动手的路，没有就直说"
 policy:
   allow_implicit_invocation: false

@@ -2,43 +2,51 @@
 
 [中文](README.zh-CN.md)
 
-Claude Code / Codex skills for research work. One skill per kind of research; they share `tools/kit.py`, the source notes in `sources/` and one data directory. Facts they read go into an observation log shared by all skills; judgments go only into each skill's own folder.
+Research skills for Claude Code / Codex. Ask a question about a market or about making money; it goes online to find who pays, whom they pay and how much, then gives you one path you can start on tomorrow, or tells you plainly that there is none.
 
-| Skill | What it does |
+| Skill | What to ask |
 | --- | --- |
-| `research-money` | Works like a market researcher on a group of people, an industry or a specific activity: who pays, who already serves them, whether you could, and how sure each call is; once you pick a path, checks real cases and their revenue evidence and writes a replication card |
-| `research-product` | Judges whether a software product direction has value (real need, current options fall short) and a selling point (people pay), as an opportunity card |
-| `research-tech` | Judges where a technology is heading: a radar of what is heating up or cooling down, a deep dive into one direction, or a pick between options; counts adoption along a ladder (research, discussion, open source, installs, dependents, hiring) and writes every call as a dated, probability-tagged claim that is scored when it comes due |
+| `research-money` | Any market or money question: what opportunities there are around a group of people or an industry, whether you could copy a specific case, whether a software direction is worth building, "does X still work" |
+| `research-tech` | Where a technology is heading: what is heating up or cooling down, a deep dive into one direction, or a pick between options; every call carries a probability and a due date and is scored when due |
 
-More research skills (industry insight) will be added one at a time.
+Who does what: the skill thinks (what to look up, how far to trust it, when to stop, what to conclude); `tools/kit.py` is its hands (fetches pages and App Store data, stores facts, remembers which sites refuse reading, keeps the current verdict, reminds when one is due). `kit.py` never scores, ranks or concludes.
 
 ## Install
 
-Link each skill directory into your skills folder, then call it by name (for example `/research-product`). The skills are manual-only: they never trigger on their own.
+You need Python 3.9 or later (the one that comes with macOS is fine; no packages) and a Claude Code or Codex that can search the web.
 
 ```bash
-ln -s "$PWD/research-money" ~/.claude/skills/research-money       # Codex: ~/.codex/skills/
-ln -s "$PWD/research-product" ~/.claude/skills/research-product
+git clone https://github.com/xiatiandeairen/research-kit.git && cd research-kit
+mkdir -p ~/.claude/skills                                          # Codex: ~/.codex/skills
+ln -s "$PWD/research-money" ~/.claude/skills/research-money
 ln -s "$PWD/research-tech" ~/.claude/skills/research-tech
 ```
 
-Optional: X and Reddit are read through [Agent Reach](https://github.com/Panniantong/Agent-Reach). X needs you to log in yourself with `agent-reach login twitter`; without it, X is reported as a missing source and the rest still works. GitHub uses `gh`.
+Start a new session and type `/research-money what opportunities are there around anime fans`. The first time it asks a few things about you (where you are, how you can get paid, what you can do, hours a week, budget), saves them to `profile.md` and does not ask again. The skills are manual-only: they never trigger on their own.
+
+Optional: with `pdftotext` (poppler) it reads PDFs directly; with [Agent Reach](https://github.com/Panniantong/Agent-Reach) and your own login it reads X; GitHub data goes through `gh`.
+
+## Platforms it may not read: you search, it reads
+
+Xiaohongshu and Reddit do not allow programs, Xianyu search needs a login, and Douyin cannot be read from outside. It does not work around that. It answers with public data first, and only when one of those platforms could change the answer does it hand you at most three exact searches. Drop in the screenshots or text; it stores them and carries on.
 
 ## Your data
 
-Data lives outside this repo, in `$RESEARCH_KIT_DATA`, else `$XDG_DATA_HOME/research-kit` (default `~/.local/share/research-kit`). `python3 tools/kit.py dir` prints the path.
+Lives in `$RESEARCH_KIT_DATA`, else `$XDG_DATA_HOME/research-kit` (default `~/.local/share/research-kit`). Pages it has read are cached in `$RESEARCH_KIT_CACHE` (default `~/.cache/research-kit`); deleting the cache loses nothing.
 
-- `profile.md`: your language, region, whether you can receive foreign currency, skills, weekly hours and budget. Shared by all skills; a skill asks for missing fields and only adds them; preferences `research-money` notices are written only after you agree.
-- `sources.md`: what this machine has learned about getting data (which entry points fail, how a source is biased, when it was tested); currently read and written by `research-money`.
-- `observations/<source>.jsonl`: the shared observation log. Each line is one fact seen at a source on a given day (revenue, rank, rating count, downloads, dependents, a count, an excerpt of a review, post or paper). Append only: written by `kit.py add`, searched with `kit.py find`. An item's key is derived from its link, so its history stays together.
-- `<skill>/<topic>/`: each skill's judgments, laid out the same way: `about.md` (what the topic is, how each count is taken and its values), `evidence.md` (the evidence ledger: one case per section for money, one pain point per section for product, one route or option per section for tech), one card per run (`<YYYY-MM-DD>.md`) and `outcomes.md` (what happened when you tried; for tech also how each due claim turned out and the running Brier score).
-- `<skill>/scans/<YYYY-MM-DD>.md`: every candidate from a scan and what became of it.
+- `profile.md`: your situation and preferences, shared by all skills. It updates facts that changed and tells you; new preferences are written only after you agree.
+- `topics.jsonl`: per topic, the verdict that counts now, the next step, when to ask how it went, and what happened when you tried. Append only; old verdicts stay as history.
+- `money/<topic>/<date>.md`: the full answer, plus the evidence and candidates left out of it.
+- `observations/`: facts with source and date, marked whether the quote was checked against the page.
+- `clips/`, `clips.jsonl`: screenshots and text you brought back.
+- `access.jsonl`: sites that refuse reading. `sources.md`: how to read an entry point and how its numbers mislead.
+- `tech/`: `research-tech`'s calls.
 
-The skills never commit or push this directory. Whether you keep it in git, and where you sync it, is up to you; the observation log holds excerpts of reviews and posts, so keep the directory private.
+The skills never commit or push this directory. It holds your situation and excerpts of other people's posts, so keep it private.
 
 ## Layout
 
-- `research-money/`, `research-product/`, `research-tech/`: the skills; `references/mining.md` says what each skill digs for in each source, `evals/` holds its scenario evals.
-- `sources/`: how to read each data source, what to record from it and which repeatable counts it supports; shared by all skills.
-- `tools/kit.py`: the data directory and the observation log (`dir`, `add`, `find`), shared by all skills.
-- Tests: `python3 -m unittest discover -s tests`.
+- `research-money/`, `research-tech/`: the skills; `references/` is read when needed, `evals/` holds scenario evals.
+- `sources/`: how to get each data source, what to store from it, how it misleads.
+- `tools/kit.py`, `tools/fetch.py`: the command line tool; see `python3 tools/kit.py --help`.
+- Tests: `python3 -m unittest discover -s tests`, no network needed.

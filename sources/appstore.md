@@ -1,6 +1,6 @@
 # App Store
 
-全部免登录。
+全部免登录，直接用 `kit.py appstore`：`search <词> --country cn [--mac]`（存下结果数和今年首发数）、`lookup <id> ...`（存下价格和评分数）、`reviews <id> --pages 10 --stars 2`（差评，带评论 id）、`chart <榜单> --country cn [--genre <品类id>]`。它会自己隔开请求：苹果大约每分钟只让查 20 次，连着打会 403（2026-12-13 实测）。下面是它用的地址，要别的字段时再直接取。
 
 | 地址 | 拿到什么 |
 | --- | --- |
