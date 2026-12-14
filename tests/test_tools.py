@@ -364,6 +364,10 @@ class Check(WebCase):
         self.assertEqual([r.strip().split("：")[0].split()[0] for r in rows], ["数字在", "300", "数字在", "0.03", "有缺的", "450", "打不开"])
         self.assertIn("300", rows[3])
         self.assertIn("这页没有", rows[5])
+        answer.write_text(f"标价 [300 元]({self.base}/price)，自称服务二三十位，转化 77%\n")
+        out = self.kit("check", str(answer)).stdout
+        self.assertIn("二三十位：没核", out)
+        self.assertIn("77%：这页没有", out)
         self.assertEqual(self.kit("check", "/no/file").returncode, 1)
 
 

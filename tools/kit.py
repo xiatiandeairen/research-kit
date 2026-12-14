@@ -375,6 +375,7 @@ def excerpt(text: str, words: list[str] | None, limit: int) -> str:
 
 LINK = re.compile(r"\[([^\]]*)\]\((https?://[^)\s]+)\)")
 NUMBER = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*(万|亿|million|billion|[年月日号%]|折)?")
+SPELLED = re.compile(r"[一二三四五六七八九]成|[万千百]分之[一二三四五六七八九十]+|[一二两三四五六七八九十百千]{2,}[万亿元倍位家人]")
 SCALE = {"万": 10**4, "亿": 10**8, "million": 10**6, "billion": 10**9}
 
 
@@ -389,16 +390,17 @@ def spellings(digits: str, unit: str | None) -> set[str]:
 
 
 def numbers_beside(line: str, start: int, end: int, label: str) -> list[tuple[str, set[str]]]:
-    """Numbers in the link's own words, else in its sentence or table cell, up to the neighbouring links. Dates and 1-9 are noise."""
+    """Numbers in the link's own words and the rest of its sentence or table cell, up to the neighbouring links.
+    Dates and 1-9 are noise. Numbers written in Chinese come back with no spellings: shown, not looked up."""
     spans = [m.span() for m in LINK.finditer(line)]
     left = max([line.rfind(c, 0, start) + 1 for c in "。；;|"] + [e for _, e in spans if e <= start] + [0])
     right = min([i for i in (line.find(c, end) for c in "。；;|") if i >= 0] + [b for b, _ in spans if b >= end] + [len(line)])
+    found = []
     for text in (label, line[end:right], line[left:start]):
-        found = [(m.group(0).strip(), spellings(m.group(1), m.group(2))) for m in NUMBER.finditer(text)
-                 if m.group(2) not in ("年", "月", "日", "号") and float(m.group(1).replace(",", "")) * SCALE.get(m.group(2), 1) >= 10]
-        if found:
-            return found
-    return []
+        found += [(m.group(0).strip(), spellings(m.group(1), m.group(2))) for m in NUMBER.finditer(text)
+                  if m.group(2) not in ("年", "月", "日", "号") and float(m.group(1).replace(",", "")) * SCALE.get(m.group(2), 1) >= 10]
+        found += [(m.group(0), set()) for m in SPELLED.finditer(text)]
+    return found
 
 
 def cmd_check(args) -> int:
@@ -422,10 +424,11 @@ def cmd_check(args) -> int:
             continue
         # Finding the number does not prove the sentence: print its surroundings for the reader to judge.
         text = re.sub(r"(?<=\d),(?=\d)", "", " ".join((page["title"] + "\n" + page["text"]).split()))
-        found = {shown: next((m for w in ways if (m := re.search(rf"(?<![\d.]){re.escape(w)}(?!\d)", text))), None) for shown, ways in claims[url]}
-        print(("有缺的  " if not all(found.values()) else "数字在  " if found else "没数字  ") + url)
+        found = {shown: next((m for w in sorted(ways) if (m := re.search(rf"(?<![\d.]){re.escape(w)}(?!\d)", text))), None) for shown, ways in claims[url]}
+        unread = {shown for shown, ways in claims[url] if not ways}
+        print(("有缺的  " if any(not m for shown, m in found.items() if shown not in unread) else "数字在  " if found else "没数字  ") + url)
         for shown, m in found.items():
-            print(f"    {shown}：" + (f"…{text[max(0, m.start() - 45):m.end() + 45]}…" if m else "这页没有"))
+            print(f"    {shown}：" + (f"…{text[max(0, m.start() - 45):m.end() + 45]}…" if m else "没核，自己看原文" if shown in unread else "这页没有"))
     return 0
 
 
