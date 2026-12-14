@@ -458,7 +458,9 @@ class Topics(WebCase):
         self.assertNotIn("scans", out)
 
     def test_bad_input_is_refused(self):
-        self.assertEqual(self.kit("topic", "坏 名字", "--verdict", "x").returncode, 2)
+        for name in ("坏 名字", "../x", "a/b", "."):
+            self.assertEqual(self.kit("topic", name, "--verdict", "x").returncode, 2)
+        self.assertEqual(self.kit("topic", "阿联酋华人", "--verdict", "x").returncode, 0)
         self.assertEqual(self.kit("topic", "ok", "--check", "下周").returncode, 2)
         self.assertEqual(self.kit("topic", "unknown").returncode, 1)
 

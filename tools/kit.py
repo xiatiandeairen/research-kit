@@ -552,8 +552,8 @@ def cmd_topic(args) -> int:
     if not args.name:
         print("\n".join(topic_line(n, h) for n, h in known.items()) or "还没有主题")
         return 0
-    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", args.name):
-        print("主题名用英文小写加短横线，如 uae-chinese", file=sys.stderr)
+    if not re.fullmatch(r"\w+(-\w+)*", args.name):
+        print("主题名只用文字、数字和短横线，如 uae-chinese 或 阿联酋华人", file=sys.stderr)
         return 2
     if args.check:
         try:
